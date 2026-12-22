@@ -137,6 +137,7 @@ export async function openEnvelope(
 
 	let opened = false;
 	const started = performance.now();
+	let openStart = 0; // waktu animasi buka dimulai (pisah dari started/idle)
 
 	const tick = () => {
 		const elapsed = (performance.now() - started) / 1000;
