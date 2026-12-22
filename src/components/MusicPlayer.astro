@@ -1,0 +1,99 @@
+---
+// Musik placeholder — file TIDAK tersedia (hak cipta), owner yang akan taruh di public/audio/.
+// Gagal dengan anggun: kalau file tidak ada, halaman tetap senyap tanpa error console.
+const audioSrc = '/audio/beautiful-in-white.mp3';
+---
+
+<div id="music-player" class="fixed bottom-6 right-6 z-50 hidden">
+	<button
+		id="music-toggle"
+		class="btn btn-circle btn-primary shadow-lg"
+		aria-label="Matikan musik"
+		aria-pressed="false"
+		title="Matikan musik"
+	>
+		<svg id="icon-sound-on" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .89-1.077 1.337-1.707.707L5.586 15z" />
+		</svg>
+		<svg id="icon-sound-off" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .89-1.077 1.337-1.707.707L5.586 15zM17 9l6 6m0-6l-6 6" />
+		</svg>
+	</button>
+
+	<audio id="bg-music" loop preload="none">
+		<source src={audioSrc} type="audio/mpeg" />
+		<!-- Fallback: browser tidak akan memutar karena file tidak ada, tapi tidak error -->
+	</audio>
+</div>
+
+<script>
+	const player = document.getElementById('music-player');
+	const audio = document.getElementById('bg-music') as HTMLAudioElement | null;
+	const toggle = document.getElementById('music-toggle') as HTMLButtonElement | null;
+	const iconOn = document.getElementById('icon-sound-on');
+	const iconOff = document.getElementById('icon-sound-off');
+
+	let isPlaying = false;
+	let hasError = false;
+
+	// Graceful failure: kalau audio error (file tidak ada), sembunyikan player
+	if (audio) {
+		audio.addEventListener('error', () => {
+			hasError = true;
+			player?.classList.add('hidden');
+			// Tidak ada console.error — gagal dengan anggun
+		});
+	}
+
+	// Trigger play saat envelope dibuka (user gesture sudah terjadi)
+	document.addEventListener('wedding:opened', () => {
+		if (hasError || !audio || !toggle) return;
+
+		player?.classList.remove('hidden');
+
+		// Coba play — browser akan izinkan karena user gesture sudah terjadi
+		audio.play().then(() => {
+			isPlaying = true;
+			updateUI();
+		}).catch(() => {
+			// Gagal play (mungkin autoplay diblokir) — tetap tampilkan tombol
+			isPlaying = false;
+			updateUI();
+		});
+	});
+
+	function updateUI() {
+		if (!toggle || !iconOn || !iconOff) return;
+
+		if (isPlaying) {
+			toggle.setAttribute('aria-pressed', 'true');
+			toggle.setAttribute('aria-label', 'Matikan musik');
+			toggle.setAttribute('title', 'Matikan musik');
+			iconOn?.classList.remove('hidden');
+			iconOff?.classList.add('hidden');
+		} else {
+			toggle.setAttribute('aria-pressed', 'false');
+			toggle.setAttribute('aria-label', 'Putar musik');
+			toggle.setAttribute('title', 'Putar musik');
+			iconOn?.classList.add('hidden');
+			iconOff?.classList.remove('hidden');
+		}
+	}
+
+	toggle?.addEventListener('click', () => {
+		if (!audio || hasError) return;
+
+		if (isPlaying) {
+			audio.pause();
+			isPlaying = false;
+		} else {
+			audio.play().then(() => {
+				isPlaying = true;
+				updateUI();
+			}).catch(() => {
+				// Gagal play — biarkan state tidak berubah
+			});
+		}
+		updateUI();
+	});
+</script>

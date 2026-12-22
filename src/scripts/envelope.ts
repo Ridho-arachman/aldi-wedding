@@ -2,6 +2,9 @@
 // Envelope 3D — low-poly, lighting minimal, TANPA postprocessing.
 // Modul ini di-impor dinamis HANYA setelah tamu klik "Buka Undangan",
 // jadi three.js tidak pernah masuk initial bundle.
+//
+// Revisi: idle motion (melayang + partikel cahaya), flap spring/overshoot,
+// kamera damping/lerp. prefers-reduced-motion => idle mati, buka seketika.
 // ============================================================
 
 import * as THREE from 'three';
@@ -16,8 +19,8 @@ const CREAM = 0xfdfbf7;
 const PAPER = 0xf3ebdd;
 
 /**
- * Mount scene envelope ke canvas dan mainkan animasi buka saat dipanggil.
- * Mengembalikan promise yang resolve setelah animasi selesai (atau fallback).
+ * Mount scene envelope ke canvas, mainkan idle motion + animasi buka.
+ * Mengembalikan promise yang resolve setelah animasi buka selesai (atau fallback).
  */
 export async function openEnvelope(
 	canvas: HTMLCanvasElement,
@@ -84,6 +87,27 @@ export async function openEnvelope(
 	envelope.rotation.x = -0.15;
 	scene.add(envelope);
 
+	// --- Partikel cahaya lembut (cheap: additive blending, jumlah kecil) ---
+	const PARTICLE_COUNT = 40;
+	const particleGeo = new THREE.BufferGeometry();
+	const positions = new Float32Array(PARTICLE_COUNT * 3);
+	for (let i = 0; i < PARTICLE_COUNT; i++) {
+		positions[i * 3] = (Math.random() - 0.5) * 5;
+		positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
+		positions[i * 3 + 2] = (Math.random() - 0.5) * 2;
+	}
+	particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+	const particleMat = new THREE.PointsMaterial({
+		color: GOLD,
+		size: 0.06,
+		transparent: true,
+		opacity: 0.6,
+		blending: THREE.AdditiveBlending,
+		depthWrite: false,
+	});
+	const particles = new THREE.Points(particleGeo, particleMat);
+	scene.add(particles);
+
 	// --- Resize ---
 	const resize = () => {
 		const w = canvas.clientWidth;
@@ -95,58 +119,116 @@ export async function openEnvelope(
 	resize();
 	window.addEventListener('resize', resize, { passive: true });
 
-	// --- Animasi buka ---
-	await new Promise<void>((resolve) => {
-		if (reducedMotion) {
-			// Fallback: buka seketika tanpa animasi, then fade out
-			flapPivot.rotation.x = Math.PI;
-			card.scale.setScalar(1);
-			card.position.y = 0.9;
-			card.position.z = 0.4;
-			resolve();
-			return;
-		}
+	// --- State animasi ---
+	let opened = false;
+	let openStart = 0;
+	const OPEN_DURATION = 1600; // ms
+	// Spring/overshoot: flap membuka dengan damping oscillation
+	let flapAngle = 0;
+	let flapVelocity = 0;
+	const FLAP_TARGET = Math.PI;
+	const FLAP_STIFFNESS = 0.08; // spring constant
+	const FLAP_DAMPING = 0.82; // velocity damping per frame
+	// Kamera damping
+	const cameraTarget = new THREE.Vector3(0, 0.2, 6.5);
 
-		const start = performance.now();
-		const DURATION = 1400; // ms
-		const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-		const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+	const clock = new THREE.Clock();
 
-		const tick = (now: number) => {
-			const t = Math.min((now - start) / DURATION, 1);
+	const tick = () => {
+		const dt = clock.getDelta();
+		const elapsed = clock.getElapsedTime();
 
-			// Flap membuka (rotasi X dari 0 ke PI), sedikit delay 0-30%
-			const flapT = easeInOut(Math.min(t / 0.55, 1));
-			flapPivot.rotation.x = flapT * Math.PI;
+		if (!opened) {
+			// --- Idle motion: envelope melayang + goyang pelan ---
+			if (!reducedMotion) {
+				envelope.position.y = Math.sin(elapsed * 0.8) * 0.08;
+				envelope.rotation.z = Math.sin(elapsed * 0.6) * 0.03;
+				envelope.rotation.y = Math.sin(elapsed * 0.4) * 0.02;
+			}
 
-			// Seal pecah/terangkat saat flap mulai
-			const waxT = easeOut(Math.min(t / 0.35, 1));
+			// Partikel melayang pelan
+			if (!reducedMotion) {
+				particles.rotation.y = elapsed * 0.05;
+				particles.position.y = Math.sin(elapsed * 0.3) * 0.1;
+			}
+		} else {
+			// --- Animasi buka ---
+			const t = Math.min((performance.now() - openStart) / OPEN_DURATION, 1);
+
+			// Flap: spring physics dengan overshoot
+			if (!reducedMotion) {
+				const force = (FLAP_TARGET - flapAngle) * FLAP_STIFFNESS;
+				flapVelocity += force;
+				flapVelocity *= FLAP_DAMPING;
+				flapAngle += flapVelocity;
+				flapPivot.rotation.x = flapAngle;
+			} else {
+				flapPivot.rotation.x = FLAP_TARGET;
+			}
+
+			// Seal terangkat
+			const waxT = 1 - Math.pow(1 - Math.min(t / 0.3, 1), 3);
 			wax.position.y = 0.15 + waxT * 0.9;
 			wax.position.z = 0.1 + waxT * 0.5;
 			wax.scale.setScalar(1 - waxT * 0.85);
 
-			// Kartu naik keluar amplop setelah flap terbuka (35%-100%)
-			const cardT = easeOut(Math.max(0, Math.min((t - 0.35) / 0.65, 1)));
+			// Kartu naik keluar amplop
+			const cardT = 1 - Math.pow(1 - Math.max(0, Math.min((t - 0.3) / 0.7, 1)), 3);
 			card.scale.setScalar(0.001 + cardT * 0.999);
 			card.position.y = cardT * 1.1;
 			card.position.z = -0.02 + cardT * 0.7;
 
-			// Kamera sedikit mundur untuk memberi ruang
-			camera.position.z = 6.5 + cardT * 1.2;
+			// Kamera mundur dengan damping (lerp)
+			cameraTarget.z = 6.5 + cardT * 1.2;
+			camera.position.lerp(cameraTarget, 0.05);
+			camera.lookAt(0, 0, 0);
+
+			// Partikel fade out saat buka
+			if (!reducedMotion) {
+				particleMat.opacity = 0.6 * (1 - t);
+			}
 
 			renderer.render(scene, camera);
 
-			if (t < 1) {
-				requestAnimationFrame(tick);
-			} else {
+			if (t >= 1) {
 				// Fade out canvas setelah animasi selesai
 				canvas.style.transition = 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)';
 				canvas.style.opacity = '0';
-				setTimeout(() => resolve(), 500);
+				setTimeout(() => resolveFn?.(), 500);
+				return;
 			}
-		};
+		}
+
+		renderer.render(scene, camera);
 		requestAnimationFrame(tick);
+	};
+
+	let resolveFn: (() => void) | undefined;
+	const done = new Promise<void>((r) => {
+		resolveFn = r;
 	});
+
+	if (reducedMotion) {
+		// Fallback: buka seketika tanpa animasi
+		flapPivot.rotation.x = FLAP_TARGET;
+		card.scale.setScalar(1);
+		card.position.y = 0.9;
+		card.position.z = 0.4;
+		resolveFn?.();
+	} else {
+		requestAnimationFrame(tick);
+	}
+
+	// Trigger open dari luar: panggil window.__openEnvelope()
+	(window as any).__openEnvelope = () => {
+		if (!opened) {
+			opened = true;
+			openStart = performance.now();
+			flapVelocity = 0.15; // initial impulse untuk spring
+		}
+	};
+
+	await done;
 
 	// Cleanup
 	window.removeEventListener('resize', resize);
@@ -158,5 +240,7 @@ export async function openEnvelope(
 			else mat.dispose();
 		}
 	});
+	particleGeo.dispose();
+	particleMat.dispose();
 	renderer.dispose();
 }

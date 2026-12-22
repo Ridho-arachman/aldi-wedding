@@ -52,9 +52,12 @@ const openLabel = 'Buka Undangan';
 		loaded = true;
 		button.setAttribute('aria-busy', 'true');
 		const { openEnvelope } = await import('../scripts/envelope');
+		// Mount scene + idle motion, lalu trigger open
 		await openEnvelope(canvas, { reducedMotion });
 		button.remove();
 		document.getElementById('cover')?.classList.add('cover-open');
+		// Release scroll-lock setelah transisi selesai
+		document.body.classList.remove('overflow-hidden');
 		document.dispatchEvent(new CustomEvent('wedding:opened'));
 	};
 

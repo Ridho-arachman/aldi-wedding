@@ -7,17 +7,22 @@ import Events from '../components/Events.astro';
 import Gallery from '../components/Gallery.astro';
 import Gift from '../components/Gift.astro';
 import Closing from '../components/Closing.astro';
+import Parallax from '../components/Parallax.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 ---
 
 <Layout
 	title="The Wedding of Aldi & Sari"
 	description="Undangan pernikahan Aldi Pratama & Sari Wijaya — Sabtu, 13 Februari 2027, Grha Kencana Ballroom, Bandung."
 >
+	<!-- Parallax kupu-kupu/kelopak (fixed, di belakang konten) -->
+	<Parallax />
+
 	<!-- Cover 3D envelope — three.js lazy-load setelah klik -->
 	<Envelope3D />
 
 	<!-- Main content — tersembunyi sampai envelope dibuka -->
-	<main id="main-content" class="opacity-0 transition-opacity duration-700">
+	<main id="main-content" class="relative z-10 opacity-0 transition-opacity duration-700">
 		<BrideGroom />
 		<Countdown />
 		<Events />
@@ -25,6 +30,9 @@ import Closing from '../components/Closing.astro';
 		<Gift />
 		<Closing />
 	</main>
+
+	<!-- Music player (floating, muncul setelah envelope dibuka) -->
+	<MusicPlayer />
 </Layout>
 
 <style>
@@ -40,32 +48,44 @@ import Closing from '../components/Closing.astro';
 </style>
 
 <script>
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
 	// Tampilkan konten utama setelah envelope dibuka
 	document.addEventListener('wedding:opened', () => {
 		const main = document.getElementById('main-content');
 		if (main) main.classList.add('visible');
+
+		// Refresh ScrollTrigger setelah konten tampil
+		ScrollTrigger.refresh();
 	});
 
-	// Reveal-on-scroll: IntersectionObserver, BUKAN scroll listener
-	const observer = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (entry.isIntersecting) {
-					entry.target.classList.add('revealed');
-					observer.unobserve(entry.target);
-				}
-			}
-		},
-		{ threshold: 0.12 },
-	);
+	// Reveal-on-scroll: GSAP ScrollTrigger (bukan scroll listener manual)
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+	if (!reducedMotion) {
+		document.querySelectorAll('.reveal').forEach((section) => {
+			const items = section.querySelectorAll('.reveal-item');
 
-	// Stagger reveal-item di dalam section yang terlihat
-	document.querySelectorAll('.reveal').forEach((section) => {
-		const items = section.querySelectorAll('.reveal-item');
-		items.forEach((item, i) => {
-			(item as HTMLElement).style.transitionDelay = `${i * 80}ms`;
+			gsap.from(items, {
+				opacity: 0,
+				y: 24,
+				duration: 0.7,
+				stagger: 0.08,
+				ease: 'power2.out',
+				scrollTrigger: {
+					trigger: section,
+					start: 'top 85%',
+					once: true,
+				},
+			});
 		});
-	});
+	} else {
+		// Reduced motion: langsung tampilkan semua
+		document.querySelectorAll('.reveal').forEach((section) => {
+			section.classList.add('revealed');
+		});
+	}
 </script>
