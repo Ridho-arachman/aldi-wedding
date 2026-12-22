@@ -24,7 +24,7 @@ gsap.ticker.lagSmoothing(0);
 
 // --- Parallax kupu-kupu/kelopak: transform/opacity only ---
 if (!reducedMotion) {
-	gsap.utils.toArray(document.querySelectorAll<HTMLElement>('.parallax-el')).forEach((el) => {
+	Array.from(document.querySelectorAll<HTMLElement>('.parallax-el')).forEach((el) => {
 		const speed = parseFloat(el.dataset.speed || '0.5');
 		gsap.to(el, {
 			y: () => window.innerHeight * speed * 0.5,
@@ -42,9 +42,10 @@ if (!reducedMotion) {
 // --- Reveal-on-scroll: GSAP ScrollTrigger (bukan scroll listener manual) ---
 if (!reducedMotion) {
 	document.querySelectorAll('.reveal').forEach((section) => {
-		const items = section.querySelectorAll('.reveal-item');
+		const items = Array.from(section.querySelectorAll('.reveal-item'));
+		if (!items.length) return; // Closing.astro tidak punya .reveal-item
 
-		gsap.from(gsap.utils.toArray(items), {
+		gsap.from(items, {
 			opacity: 0,
 			y: 24,
 			duration: 0.7,
