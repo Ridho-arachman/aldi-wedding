@@ -1,6 +1,0 @@
-[2026-12-22T07:02:42.611Z] [plugin] Server running on port 5173
-[2026-12-22T07:02:42.718Z] [plugin] Connected to server on attempt 1
-[2026-12-22T07:17:19.255Z] [plugin] Server not started (port 5173 in use — another instance is the leader)
-[2026-12-22T07:17:19.299Z] [plugin] Connected to server on attempt 1
-[2026-12-22T07:30:44.490Z] [plugin] Server running on port 5173
-[2026-12-22T07:30:44.592Z] [plugin] Connected to server on attempt 1
