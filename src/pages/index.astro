@@ -48,44 +48,20 @@ import MusicPlayer from '../components/MusicPlayer.astro';
 </style>
 
 <script>
-	import gsap from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-	gsap.registerPlugin(ScrollTrigger);
-
-	// Tampilkan konten utama setelah envelope dibuka
+	// Tampilkan konten utama setelah envelope dibuka.
+	// gsap/ScrollTrigger/lenis TIDAK di-import di sini — initial JS harus
+	// bebas dari semuanya. Modul scroll-scene di-load dinamis setelah opened.
 	document.addEventListener('wedding:opened', () => {
 		const main = document.getElementById('main-content');
 		if (main) main.classList.add('visible');
 
-		// Refresh ScrollTrigger setelah konten tampil
-		ScrollTrigger.refresh();
-	});
-
-	// Reveal-on-scroll: GSAP ScrollTrigger (bukan scroll listener manual)
-	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	if (!reducedMotion) {
-		document.querySelectorAll('.reveal').forEach((section) => {
-			const items = section.querySelectorAll('.reveal-item');
-
-			gsap.from(items, {
-				opacity: 0,
-				y: 24,
-				duration: 0.7,
-				stagger: 0.08,
-				ease: 'power2.out',
-				scrollTrigger: {
-					trigger: section,
-					start: 'top 85%',
-					once: true,
-				},
+		import('../scripts/scroll-scene').catch((err) => {
+			// Gagal load scroll scene: konten tetap terbaca (reveal CSS fallback),
+			// hanya smooth scroll + parallax yang hilang. Jangan error mentah.
+			console.warn('Scroll scene gagal dimuat, mode fallback:', err);
+			document.querySelectorAll('.reveal').forEach((section) => {
+				section.classList.add('revealed');
 			});
 		});
-	} else {
-		// Reduced motion: langsung tampilkan semua
-		document.querySelectorAll('.reveal').forEach((section) => {
-			section.classList.add('revealed');
-		});
-	}
+	});
 </script>

@@ -52,27 +52,5 @@ const elements = [
 	}
 </style>
 
-<script>
-	import gsap from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-	gsap.registerPlugin(ScrollTrigger);
-
-	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	if (!reducedMotion) {
-		document.querySelectorAll<HTMLElement>('.parallax-el').forEach((el) => {
-			const speed = parseFloat(el.dataset.speed || '0.5');
-			gsap.to(el, {
-				y: () => window.innerHeight * speed * 0.5,
-				ease: 'none',
-				scrollTrigger: {
-					trigger: '#main-content',
-					start: 'top top',
-					end: 'bottom bottom',
-					scrub: 1,
-				},
-			});
-		});
-	}
-</script>
+<!-- Animasi parallax di-init dari src/scripts/scroll-scene.ts (dynamic import
+	setelah wedding:opened) supaya gsap/ScrollTrigger tidak masuk initial bundle. -->
