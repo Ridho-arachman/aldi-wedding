@@ -1,0 +1,65 @@
+---
+import { gifts } from '../data/wedding';
+---
+
+<section id="gift" class="reveal py-20 px-6 md:py-28 bg-cream-50">
+	<div class="mx-auto max-w-2xl text-center">
+		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Amplop Digital</h2>
+		<div class="mx-auto mb-4 h-px w-24 bg-gold-400/60"></div>
+		<p class="mb-14 font-sans text-sm leading-relaxed text-ink-700/70">
+			Doa restu Anda adalah hadiah terindah bagi kami. Namun jika ingin memberi tanda kasih, kami sediakan channel berikut.
+		</p>
+
+		<div class="grid gap-8 md:grid-cols-2">
+			<!-- Rekening -->
+			<div class="reveal-item rounded-3xl border border-gold-300/40 bg-cream-100 p-7 shadow-sm text-left">
+				<h3 class="mb-5 font-display text-2xl text-ink-900">Transfer Bank</h3>
+				<div class="space-y-4">
+					{gifts.accounts.map((acc) => (
+						<div class="rounded-2xl border border-gold-300/30 bg-cream-50 p-4">
+							<p class="font-sans text-xs uppercase tracking-widest text-gold-600">{acc.bank}</p>
+							<p class="mt-1 font-mono text-lg font-semibold tracking-wider text-ink-900">{acc.number}</p>
+							<p class="font-sans text-sm text-ink-700/70">a.n. {acc.holder}</p>
+							<button
+								class="btn btn-ghost btn-xs mt-2 text-gold-600"
+								data-copy={acc.number}
+								type="button"
+							>
+								Salin Nomor
+							</button>
+						</div>
+					))}
+				</div>
+			</div>
+
+			<!-- QRIS -->
+			<div class="reveal-item rounded-3xl border border-gold-300/40 bg-cream-100 p-7 shadow-sm text-left">
+				<h3 class="mb-5 font-display text-2xl text-ink-900">QRIS</h3>
+				<div class="flex flex-col items-center gap-4 rounded-2xl border border-gold-300/30 bg-cream-50 p-5">
+					<img
+						src={gifts.qris.image}
+						alt={gifts.qris.label}
+						width="280"
+						height="280"
+						loading="lazy"
+						class="rounded-xl"
+					/>
+					<p class="font-sans text-xs text-ink-700/60">{gifts.qris.label}</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const text = btn.dataset.copy!;
+			navigator.clipboard.writeText(text).then(() => {
+				const original = btn.textContent;
+				btn.textContent = 'Tersalin!';
+				setTimeout(() => { btn.textContent = original; }, 1500);
+			});
+		});
+	});
+</script>

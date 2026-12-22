@@ -1,0 +1,62 @@
+---
+// Island cover 3D: envelope/kartu undangan 3D. three.js TIDAK ikut di initial
+// page load — modul 3D (three) di-impor dinamis hanya setelah tamu klik tombol.
+const openLabel = 'Buka Undangan';
+---
+
+<section
+	id="cover"
+	class="relative w-full min-h-[100dvh] flex flex-col items-center justify-center overflow-hidden bg-cream-100"
+>
+	<canvas id="envelope-canvas" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+
+	<div class="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
+		<p class="font-sans text-xs uppercase tracking-[0.35em] text-gold-600">The Wedding Of</p>
+		<h1 class="font-display text-5xl font-medium text-ink-900 sm:text-6xl md:text-7xl">
+			Aldi <span class="text-gold-500">&</span> Sari
+		</h1>
+		<p class="font-display text-xl italic text-ink-700/80">Sabtu, 13 Februari 2027</p>
+		<p id="guest-to" class="hidden font-sans text-sm text-ink-700">
+			Kepada Yth. <span id="guest-name" class="font-semibold text-ink-900"></span>
+		</p>
+		<button
+			id="open-envelope"
+			class="btn btn-primary btn-lg rounded-full border border-gold-400/60 font-sans text-sm uppercase tracking-[0.2em] shadow-lg shadow-gold-500/20"
+		>
+			{openLabel}
+		</button>
+	</div>
+</section>
+
+<script>
+	// Personalisasi tamu dari ?to=Nama+Tamu
+	const params = new URLSearchParams(window.location.search);
+	const to = params.get('to');
+	if (to) {
+		const wrap = document.getElementById('guest-to');
+		const name = document.getElementById('guest-name');
+		if (wrap && name) {
+			wrap.classList.remove('hidden');
+			name.textContent = to.replace(/\+/g, ' ').trim();
+		}
+	}
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const canvas = document.getElementById('envelope-canvas') as HTMLCanvasElement | null;
+	const button = document.getElementById('open-envelope') as HTMLButtonElement | null;
+
+	// three.js baru di-load SETELAH klik — initial JS bebas three.
+	let loaded = false;
+	const open = async () => {
+		if (!canvas || !button || loaded) return;
+		loaded = true;
+		button.setAttribute('aria-busy', 'true');
+		const { openEnvelope } = await import('../scripts/envelope');
+		await openEnvelope(canvas, { reducedMotion });
+		button.remove();
+		document.getElementById('cover')?.classList.add('cover-open');
+		document.dispatchEvent(new CustomEvent('wedding:opened'));
+	};
+
+	button?.addEventListener('click', open);
+</script>

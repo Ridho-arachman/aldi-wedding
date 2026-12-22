@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+	themes: wedding --default;
+}
+
+@theme {
+	--font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+	--font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+	/* Warm elegant palette — cream/white hangat, aksen emas tipis */
+	--color-cream-50: #fdfbf7;
+	--color-cream-100: #f9f4ec;
+	--color-cream-200: #f3ebdd;
+	--color-cream-300: #e9dcc6;
+	--color-gold-300: #e3c98f;
+	--color-gold-400: #d4af6a;
+	--color-gold-500: #c49a4f;
+	--color-gold-600: #a67f3c;
+	--color-ink-700: #4a4036;
+	--color-ink-900: #2b241c;
+
+	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@plugin "daisyui/theme" {
+	name: "wedding";
+	default: true;
+	prefersdark: false;
+	color-scheme: light;
+
+	--color-base-100: #fdfbf7;
+	--color-base-200: #f9f4ec;
+	--color-base-300: #f3ebdd;
+	--color-base-content: #2b241c;
+	--color-primary: #c49a4f;
+	--color-primary-content: #fdfbf7;
+	--color-secondary: #a67f3c;
+	--color-secondary-content: #fdfbf7;
+	--color-accent: #d4af6a;
+	--color-accent-content: #2b241c;
+	--color-neutral: #4a4036;
+	--color-neutral-content: #f9f4ec;
+	--color-info: #7c9a92;
+	--color-info-content: #fdfbf7;
+	--color-success: #8aa37b;
+	--color-success-content: #fdfbf7;
+	--color-warning: #d9a441;
+	--color-warning-content: #2b241c;
+	--color-error: #b0563f;
+	--color-error-content: #fdfbf7;
+
+	--radius-selector: 1rem;
+	--radius-field: 0.5rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+/* Reveal-on-scroll: hanya transform/opacity (GPU-safe) */
+.reveal .reveal-item {
+	opacity: 0;
+	transform: translateY(24px);
+	transition:
+		opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform, opacity;
+}
+
+.reveal.revealed .reveal-item {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reveal .reveal-item {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
+
+/* Reduced motion: matikan animasi dekoratif, hormati preferensi pengguna */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

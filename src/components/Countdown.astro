@@ -1,0 +1,67 @@
+---
+import { weddingDate } from '../data/wedding';
+
+const target = new Date(weddingDate);
+const targetISO = target.toISOString();
+---
+
+<section id="countdown" class="reveal py-20 px-6 md:py-28 bg-cream-100">
+	<div class="mx-auto max-w-2xl text-center">
+		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Menuju Hari Bahagia</h2>
+		<div class="mx-auto mb-14 h-px w-24 bg-gold-400/60"></div>
+
+		<div id="countdown-grid" class="grid grid-cols-4 gap-3 md:gap-5" data-target={targetISO}>
+			<div class="reveal-item flex flex-col items-center gap-2 rounded-2xl bg-cream-50 border border-gold-300/40 py-5 md:py-7 shadow-sm">
+				<span id="cd-days" class="font-display text-3xl md:text-5xl text-gold-600 tabular-nums">--</span>
+				<span class="font-sans text-[10px] md:text-xs uppercase tracking-widest text-ink-700/60">Hari</span>
+			</div>
+			<div class="reveal-item flex flex-col items-center gap-2 rounded-2xl bg-cream-50 border border-gold-300/40 py-5 md:py-7 shadow-sm">
+				<span id="cd-hours" class="font-display text-3xl md:text-5xl text-gold-600 tabular-nums">--</span>
+				<span class="font-sans text-[10px] md:text-xs uppercase tracking-widest text-ink-700/60">Jam</span>
+			</div>
+			<div class="reveal-item flex flex-col items-center gap-2 rounded-2xl bg-cream-50 border border-gold-300/40 py-5 md:py-7 shadow-sm">
+				<span id="cd-minutes" class="font-display text-3xl md:text-5xl text-gold-600 tabular-nums">--</span>
+				<span class="font-sans text-[10px] md:text-xs uppercase tracking-widest text-ink-700/60">Menit</span>
+			</div>
+			<div class="reveal-item flex flex-col items-center gap-2 rounded-2xl bg-cream-50 border border-gold-300/40 py-5 md:py-7 shadow-sm">
+				<span id="cd-seconds" class="font-display text-3xl md:text-5xl text-gold-600 tabular-nums">--</span>
+				<span class="font-sans text-[10px] md:text-xs uppercase tracking-widest text-ink-700/60">Detik</span>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	const grid = document.getElementById('countdown-grid') as HTMLElement | null;
+	if (grid) {
+		const target = new Date(grid.dataset.target!);
+		const daysEl = document.getElementById('cd-days')!;
+		const hoursEl = document.getElementById('cd-hours')!;
+		const minutesEl = document.getElementById('cd-minutes')!;
+		const secondsEl = document.getElementById('cd-seconds')!;
+
+		const pad = (n: number) => String(n).padStart(2, '0');
+
+		const tick = () => {
+			const diff = target.getTime() - Date.now();
+			if (diff <= 0) {
+				daysEl.textContent = '00';
+				hoursEl.textContent = '00';
+				minutesEl.textContent = '00';
+				secondsEl.textContent = '00';
+				return;
+			}
+			const d = Math.floor(diff / 86400000);
+			const h = Math.floor((diff % 86400000) / 3600000);
+			const m = Math.floor((diff % 3600000) / 60000);
+			const s = Math.floor((diff % 60000) / 1000);
+			daysEl.textContent = pad(d);
+			hoursEl.textContent = pad(h);
+			minutesEl.textContent = pad(m);
+			secondsEl.textContent = pad(s);
+		};
+
+		tick();
+		setInterval(tick, 1000);
+	}
+</script>

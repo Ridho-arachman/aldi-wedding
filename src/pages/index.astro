@@ -1,11 +1,71 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Envelope3D from '../components/Envelope3D.astro';
+import BrideGroom from '../components/BrideGroom.astro';
+import Countdown from '../components/Countdown.astro';
+import Events from '../components/Events.astro';
+import Gallery from '../components/Gallery.astro';
+import Gift from '../components/Gift.astro';
+import Closing from '../components/Closing.astro';
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+	title="The Wedding of Aldi & Sari"
+	description="Undangan pernikahan Aldi Pratama & Sari Wijaya — Sabtu, 13 Februari 2027, Grha Kencana Ballroom, Bandung."
+>
+	<!-- Cover 3D envelope — three.js lazy-load setelah klik -->
+	<Envelope3D />
+
+	<!-- Main content — tersembunyi sampai envelope dibuka -->
+	<main id="main-content" class="opacity-0 transition-opacity duration-700">
+		<BrideGroom />
+		<Countdown />
+		<Events />
+		<Gallery />
+		<Gift />
+		<Closing />
+	</main>
 </Layout>
+
+<style>
+	/* Konten utama muncul setelah envelope terbuka */
+	:global(#main-content.visible) {
+		opacity: 1 !important;
+	}
+
+	/* Cover menutupi viewport; saat terbuka, slide keluar */
+	:global(#cover.cover-open) {
+		pointer-events: none;
+	}
+</style>
+
+<script>
+	// Tampilkan konten utama setelah envelope dibuka
+	document.addEventListener('wedding:opened', () => {
+		const main = document.getElementById('main-content');
+		if (main) main.classList.add('visible');
+	});
+
+	// Reveal-on-scroll: IntersectionObserver, BUKAN scroll listener
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) {
+					entry.target.classList.add('revealed');
+					observer.unobserve(entry.target);
+				}
+			}
+		},
+		{ threshold: 0.12 },
+	);
+
+	document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+	// Stagger reveal-item di dalam section yang terlihat
+	document.querySelectorAll('.reveal').forEach((section) => {
+		const items = section.querySelectorAll('.reveal-item');
+		items.forEach((item, i) => {
+			(item as HTMLElement).style.transitionDelay = `${i * 80}ms`;
+		});
+	});
+</script>

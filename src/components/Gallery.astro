@@ -1,0 +1,26 @@
+---
+import { gallery } from '../data/wedding';
+---
+
+<section id="gallery" class="reveal py-20 px-6 md:py-28 bg-cream-100">
+	<div class="mx-auto max-w-5xl text-center">
+		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Galeri</h2>
+		<div class="mx-auto mb-14 h-px w-24 bg-gold-400/60"></div>
+
+		<div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+			{gallery.map((src, i) => (
+				<figure class="reveal-item group overflow-hidden rounded-2xl border border-gold-300/40 bg-cream-50 shadow-sm">
+					<img
+						src={src}
+						alt={`Galeri foto Aldi & Sari — foto ${i + 1}`}
+						width="640"
+						height="800"
+						loading="lazy"
+						decoding="async"
+						class="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+					/>
+				</figure>
+			))}
+		</div>
+	</div>
+</section>

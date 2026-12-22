@@ -1,0 +1,52 @@
+---
+import { couple } from '../data/wedding';
+---
+
+<section id="bride-groom" class="reveal py-20 px-6 md:py-28 bg-cream-50">
+	<div class="mx-auto max-w-4xl text-center">
+		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Bride & Groom</h2>
+		<div class="mx-auto mb-14 h-px w-24 bg-gold-400/60"></div>
+
+		<div class="grid gap-10 md:grid-cols-2 md:gap-0">
+			<!-- Groom -->
+			<article class="reveal-item flex flex-col items-center gap-4 md:pr-12 md:border-r md:border-gold-300/40">
+				<div class="avatar">
+					<div class="w-32 rounded-full ring ring-gold-400/50 ring-offset-4 ring-offset-cream-50">
+						<img src="https://picsum.photos/seed/aldi-groom/400/400" alt="Foto mempelai pria" width="400" height="400" loading="lazy" />
+					</div>
+				</div>
+				<h3 class="font-display text-3xl text-ink-900">{couple.groom.name}</h3>
+				<p class="text-sm text-ink-700/70 leading-relaxed max-w-xs">{couple.groom.description}</p>
+				<a
+					href={couple.groom.instagram}
+					class="btn btn-ghost btn-sm text-gold-600 hover:text-gold-500"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.9.2 2.3.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.3.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.9-.4 2.3-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.3.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.9-.2-2.3-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.3C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.9.4-2.3.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.3-.4C8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zm0 10.2a4 4 0 110-8 4 4 0 010 8zm6.4-10.5a1.4 1.4 0 11-2.8 0 1.4 1.4 0 012.8 0z"/></svg>
+					Instagram
+				</a>
+			</article>
+
+			<!-- Bride -->
+			<article class="reveal-item flex flex-col items-center gap-4 md:pl-12">
+				<div class="avatar">
+					<div class="w-32 rounded-full ring ring-gold-400/50 ring-offset-4 ring-offset-cream-50">
+						<img src="https://picsum.photos/seed/sari-bride/400/400" alt="Foto mempelai wanita" width="400" height="400" loading="lazy" />
+					</div>
+				</div>
+				<h3 class="font-display text-3xl text-ink-900">{couple.bride.name}</h3>
+				<p class="text-sm text-ink-700/70 leading-relaxed max-w-xs">{couple.bride.description}</p>
+				<a
+					href={couple.bride.instagram}
+					class="btn btn-ghost btn-sm text-gold-600 hover:text-gold-500"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.9.2 2.3.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.3.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.9-.4 2.3-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.3.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.9-.2-2.3-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.3C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.9.4-2.3.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.3-.4C8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zm0 10.2a4 4 0 110-8 4 4 0 010 8zm6.4-10.5a1.4 1.4 0 11-2.8 0 1.4 1.4 0 012.8 0z"/></svg>
+					Instagram
+				</a>
+			</article>
+		</div>
+	</div>
+</section>

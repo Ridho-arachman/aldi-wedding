@@ -1,0 +1,53 @@
+---
+import { events, weddingDate } from '../data/wedding';
+
+const date = new Date(weddingDate);
+const dateLabel = date.toLocaleDateString('id-ID', {
+	weekday: 'long',
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'Asia/Jakarta',
+});
+---
+
+<section id="events" class="reveal py-20 px-6 md:py-28 bg-cream-50">
+	<div class="mx-auto max-w-4xl text-center">
+		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Detail Acara</h2>
+		<div class="mx-auto mb-4 h-px w-24 bg-gold-400/60"></div>
+		<p class="mb-14 font-sans text-sm text-ink-700/70">{dateLabel}</p>
+
+		<div class="grid gap-8 md:grid-cols-2">
+			{events.map((ev) => (
+				<article class="reveal-item rounded-3xl border border-gold-300/40 bg-cream-100 p-7 shadow-sm text-left">
+					<h3 class="font-display text-2xl text-ink-900 mb-1">{ev.title}</h3>
+					<p class="mb-4 font-sans text-sm font-semibold text-gold-600">{ev.time}</p>
+					<address class="mb-5 not-italic text-sm leading-relaxed text-ink-700/80">
+						{ev.address}
+					</address>
+
+					<div class="overflow-hidden rounded-2xl border border-gold-300/30 mb-5">
+						<iframe
+							src={ev.mapEmbed}
+							title={`Peta lokasi ${ev.title}`}
+							class="h-48 w-full"
+							loading="lazy"
+							referrerpolicy="no-referrer-when-downgrade"
+							allowfullscreen
+						></iframe>
+					</div>
+
+					<a
+						href={ev.mapUrl}
+						class="btn btn-outline btn-primary btn-sm rounded-full w-full tracking-wide"
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+						Buka di Google Maps
+					</a>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
