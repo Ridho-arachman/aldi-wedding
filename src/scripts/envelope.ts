@@ -135,12 +135,11 @@ export async function openEnvelope(
 	// Kamera damping
 	const cameraTarget = new THREE.Vector3(0, 0.2, 6.5);
 
-	const clock = new THREE.Clock();
-	let openStart = 0;
 	let opened = false;
+	const started = performance.now();
 
 	const tick = () => {
-		const elapsed = clock.getElapsedTime();
+		const elapsed = (performance.now() - started) / 1000;
 
 		if (!opened) {
 			// --- Idle motion: envelope melayang + goyang pelan ---

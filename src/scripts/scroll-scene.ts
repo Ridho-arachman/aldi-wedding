@@ -24,7 +24,7 @@ gsap.ticker.lagSmoothing(0);
 
 // --- Parallax kupu-kupu/kelopak: transform/opacity only ---
 if (!reducedMotion) {
-	document.querySelectorAll<HTMLElement>('.parallax-el').forEach((el) => {
+	gsap.utils.toArray(document.querySelectorAll<HTMLElement>('.parallax-el')).forEach((el) => {
 		const speed = parseFloat(el.dataset.speed || '0.5');
 		gsap.to(el, {
 			y: () => window.innerHeight * speed * 0.5,
@@ -44,7 +44,7 @@ if (!reducedMotion) {
 	document.querySelectorAll('.reveal').forEach((section) => {
 		const items = section.querySelectorAll('.reveal-item');
 
-		gsap.from(items, {
+		gsap.from(gsap.utils.toArray(items), {
 			opacity: 0,
 			y: 24,
 			duration: 0.7,
