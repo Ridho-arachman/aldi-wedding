@@ -120,9 +120,12 @@ export async function openEnvelope(
 	window.addEventListener('resize', resize, { passive: true });
 
 	// --- State animasi ---
-	let opened = false;
-	let openStart = 0;
-	const OPEN_DURATION = 1600; // ms
+	// Pola (a): openEnvelope() berjalan tuntas sendiri — idle beat pendek
+	// (supaya "idle motion sebelum dibuka" tetap terasa) → otomatis masuk
+	// phase buka → resolve setelah animasi buka selesai. Tidak ada trigger
+	// eksternal yang bisa lupa dipanggil.
+	const IDLE_BEAT = 600; // ms idle motion sebelum buka otomatis
+	const OPEN_DURATION = 1600; // ms animasi buka
 	// Spring/overshoot: flap membuka dengan damping oscillation
 	let flapAngle = 0;
 	let flapVelocity = 0;
@@ -133,9 +136,10 @@ export async function openEnvelope(
 	const cameraTarget = new THREE.Vector3(0, 0.2, 6.5);
 
 	const clock = new THREE.Clock();
+	let openStart = 0;
+	let opened = false;
 
 	const tick = () => {
-		const dt = clock.getDelta();
 		const elapsed = clock.getElapsedTime();
 
 		if (!opened) {
@@ -144,62 +148,70 @@ export async function openEnvelope(
 				envelope.position.y = Math.sin(elapsed * 0.8) * 0.08;
 				envelope.rotation.z = Math.sin(elapsed * 0.6) * 0.03;
 				envelope.rotation.y = Math.sin(elapsed * 0.4) * 0.02;
-			}
 
-			// Partikel melayang pelan
-			if (!reducedMotion) {
+				// Partikel melayang pelan
 				particles.rotation.y = elapsed * 0.05;
 				particles.position.y = Math.sin(elapsed * 0.3) * 0.1;
 			}
-		} else {
-			// --- Animasi buka ---
-			const t = Math.min((performance.now() - openStart) / OPEN_DURATION, 1);
 
-			// Flap: spring physics dengan overshoot
-			if (!reducedMotion) {
-				const force = (FLAP_TARGET - flapAngle) * FLAP_STIFFNESS;
-				flapVelocity += force;
-				flapVelocity *= FLAP_DAMPING;
-				flapAngle += flapVelocity;
-				flapPivot.rotation.x = flapAngle;
-			} else {
-				flapPivot.rotation.x = FLAP_TARGET;
-			}
-
-			// Seal terangkat
-			const waxT = 1 - Math.pow(1 - Math.min(t / 0.3, 1), 3);
-			wax.position.y = 0.15 + waxT * 0.9;
-			wax.position.z = 0.1 + waxT * 0.5;
-			wax.scale.setScalar(1 - waxT * 0.85);
-
-			// Kartu naik keluar amplop
-			const cardT = 1 - Math.pow(1 - Math.max(0, Math.min((t - 0.3) / 0.7, 1)), 3);
-			card.scale.setScalar(0.001 + cardT * 0.999);
-			card.position.y = cardT * 1.1;
-			card.position.z = -0.02 + cardT * 0.7;
-
-			// Kamera mundur dengan damping (lerp)
-			cameraTarget.z = 6.5 + cardT * 1.2;
-			camera.position.lerp(cameraTarget, 0.05);
-			camera.lookAt(0, 0, 0);
-
-			// Partikel fade out saat buka
-			if (!reducedMotion) {
-				particleMat.opacity = 0.6 * (1 - t);
+			// Idle beat selesai → otomatis masuk phase buka
+			if (!reducedMotion && elapsed * 1000 >= IDLE_BEAT) {
+				opened = true;
+				openStart = performance.now();
+				flapVelocity = 0.15; // initial impulse untuk spring
 			}
 
 			renderer.render(scene, camera);
+			requestAnimationFrame(tick);
+			return;
+		}
 
-			if (t >= 1) {
-				// Fade out canvas setelah animasi selesai
-				canvas.style.transition = 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)';
-				canvas.style.opacity = '0';
-				setTimeout(() => resolveFn?.(), 500);
-				return;
-			}
+		// --- Animasi buka ---
+		const t = Math.min((performance.now() - openStart) / OPEN_DURATION, 1);
+
+		// Flap: spring physics dengan overshoot
+		if (!reducedMotion) {
+			const force = (FLAP_TARGET - flapAngle) * FLAP_STIFFNESS;
+			flapVelocity += force;
+			flapVelocity *= FLAP_DAMPING;
+			flapAngle += flapVelocity;
+			flapPivot.rotation.x = flapAngle;
+		} else {
+			flapPivot.rotation.x = FLAP_TARGET;
+		}
+
+		// Seal terangkat
+		const waxT = 1 - Math.pow(1 - Math.min(t / 0.3, 1), 3);
+		wax.position.y = 0.15 + waxT * 0.9;
+		wax.position.z = 0.1 + waxT * 0.5;
+		wax.scale.setScalar(1 - waxT * 0.85);
+
+		// Kartu naik keluar amplop
+		const cardT = 1 - Math.pow(1 - Math.max(0, Math.min((t - 0.3) / 0.7, 1)), 3);
+		card.scale.setScalar(0.001 + cardT * 0.999);
+		card.position.y = cardT * 1.1;
+		card.position.z = -0.02 + cardT * 0.7;
+
+		// Kamera mundur dengan damping (lerp)
+		cameraTarget.z = 6.5 + cardT * 1.2;
+		camera.position.lerp(cameraTarget, 0.05);
+		camera.lookAt(0, 0, 0);
+
+		// Partikel fade out saat buka
+		if (!reducedMotion) {
+			particleMat.opacity = 0.6 * (1 - t);
 		}
 
 		renderer.render(scene, camera);
+
+		if (t >= 1) {
+			// Fade out canvas setelah animasi selesai
+			canvas.style.transition = 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)';
+			canvas.style.opacity = '0';
+			setTimeout(() => resolveFn?.(), 500);
+			return;
+		}
+
 		requestAnimationFrame(tick);
 	};
 
@@ -218,15 +230,6 @@ export async function openEnvelope(
 	} else {
 		requestAnimationFrame(tick);
 	}
-
-	// Trigger open dari luar: panggil window.__openEnvelope()
-	(window as any).__openEnvelope = () => {
-		if (!opened) {
-			opened = true;
-			openStart = performance.now();
-			flapVelocity = 0.15; // initial impulse untuk spring
-		}
-	};
 
 	await done;
 

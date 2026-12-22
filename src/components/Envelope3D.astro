@@ -51,15 +51,58 @@ const openLabel = 'Buka Undangan';
 		if (!canvas || !button || loaded) return;
 		loaded = true;
 		button.setAttribute('aria-busy', 'true');
-		const { openEnvelope } = await import('../scripts/envelope');
-		// Mount scene + idle motion, lalu trigger open
-		await openEnvelope(canvas, { reducedMotion });
-		button.remove();
-		document.getElementById('cover')?.classList.add('cover-open');
-		// Release scroll-lock setelah transisi selesai
+
+		try {
+			const { openEnvelope } = await import('../scripts/envelope');
+			// openEnvelope() berjalan tuntas sendiri: idle beat -> buka -> resolve
+			await openEnvelope(canvas, { reducedMotion });
+		} catch (err) {
+			// Gagal load/mount 3D: tampilkan pesan error yang terlihat, jangan diem
+			console.error('Envelope 3D gagal dimuat:', err);
+			showError('Undangan gagal terbuka — muat ulang halaman');
+			return;
+		}
+
+		// Self-check: pastikan transisi cover benar-benar terjadi
+		const cover = document.getElementById('cover');
+		cover?.classList.add('cover-open');
 		document.body.classList.remove('overflow-hidden');
+
+		const checks: [string, boolean][] = [
+			['#cover punya class cover-open', !!cover?.classList.contains('cover-open')],
+			['body tidak overflow-hidden', !document.body.classList.contains('overflow-hidden')],
+		];
+		const failed = checks.filter(([, ok]) => !ok);
+		if (failed.length > 0) {
+			console.error('Self-check cover gagal:', failed.map(([name]) => name));
+			showError('Undangan gagal terbuka — muat ulang halaman');
+			return;
+		}
+
+		button.remove();
 		document.dispatchEvent(new CustomEvent('wedding:opened'));
 	};
+
+	function showError(message: string) {
+		const section = document.getElementById('cover');
+		if (!section) return;
+		const existing = document.getElementById('cover-error');
+		if (existing) existing.remove();
+		const el = document.createElement('p');
+		el.id = 'cover-error';
+		el.className =
+			'relative z-20 mt-4 rounded-xl border border-error/40 bg-error/10 px-4 py-2 font-sans text-sm text-error';
+		el.setAttribute('role', 'alert');
+		el.textContent = message;
+		section.appendChild(el);
+		// Scroll-lock dilepas walau gagal, supaya halaman tidak macet total
+		document.body.classList.remove('overflow-hidden');
+		const btn = document.getElementById('open-envelope') as HTMLButtonElement | null;
+		if (btn) {
+			btn.removeAttribute('aria-busy');
+			btn.disabled = false;
+		}
+	}
 
 	button?.addEventListener('click', open);
 </script>
