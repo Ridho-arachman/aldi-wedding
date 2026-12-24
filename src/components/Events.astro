@@ -1,5 +1,6 @@
 ---
 import { events, weddingDate } from '../data/wedding';
+import SectionHeading from './SectionHeading.astro';
 
 const date = new Date(weddingDate);
 const dateLabel = date.toLocaleDateString('id-ID', {
@@ -11,26 +12,33 @@ const dateLabel = date.toLocaleDateString('id-ID', {
 });
 ---
 
-<section id="events" class="reveal py-20 px-6 md:py-28 bg-cream-50">
-	<div class="mx-auto max-w-4xl text-center">
-		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Detail Acara</h2>
-		<div class="mx-auto mb-4 h-px w-24 bg-gold-400/60"></div>
-		<p class="mb-14 font-sans text-sm text-ink-700/70">{dateLabel}</p>
+<section id="events" class="reveal px-4 py-16 sm:px-6 md:py-32">
+	<div class="mx-auto max-w-4xl">
+		<SectionHeading eyebrow="Lokasi Acara" title="Detail Acara" />
+		<p class="-mt-8 mb-8 text-center font-display text-lg italic text-ink-700/75 md:mb-14">{dateLabel}</p>
 
-		<div class="grid gap-8 md:grid-cols-2">
+		<div class="grid gap-5 md:grid-cols-2 md:gap-8">
 			{events.map((ev) => (
-				<article class="reveal-item rounded-3xl border border-gold-300/40 bg-cream-100 p-7 shadow-sm text-left">
-					<h3 class="font-display text-2xl text-ink-900 mb-1">{ev.title}</h3>
-					<p class="mb-4 font-sans text-sm font-semibold text-gold-600">{ev.time}</p>
-					<address class="mb-5 not-italic text-sm leading-relaxed text-ink-700/80">
-						{ev.address}
+				<article class="reveal-item group relative overflow-hidden rounded-3xl border border-gold-300/50 bg-cream-50/95 p-5 sm:p-7 text-left shadow-[0_24px_60px_-34px_rgba(43,36,28,0.3)] transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(166,127,60,0.4)] max-md:overflow-visible md:p-8">
+					<span class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/80 to-transparent" aria-hidden="true"></span>
+
+					<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+						<h3 class="font-display text-2xl text-ink-900 md:text-3xl">{ev.title}</h3>
+						<span class="rounded-full border border-gold-400/40 bg-gold-300/10 px-3.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-600">
+							{ev.time}
+						</span>
+					</div>
+
+					<address class="mb-5 flex items-start gap-2.5 text-sm leading-relaxed text-ink-700/80 not-italic">
+						<svg class="mt-0.5 h-4 w-4 shrink-0 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+						<span>{ev.address}</span>
 					</address>
 
-					<div class="overflow-hidden rounded-2xl border border-gold-300/30 mb-5" data-lenis-prevent>
+					<div class="events-map mb-5 h-48 overflow-hidden rounded-2xl border border-gold-300/40" data-lenis-prevent>
 						<iframe
 							src={ev.mapEmbed}
 							title={`Peta lokasi ${ev.title}`}
-							class="h-48 w-full"
+							class="h-full w-full"
 							loading="lazy"
 							referrerpolicy="no-referrer-when-downgrade"
 							allowfullscreen
@@ -39,7 +47,7 @@ const dateLabel = date.toLocaleDateString('id-ID', {
 
 					<a
 						href={ev.mapUrl}
-						class="btn btn-outline btn-primary btn-sm rounded-full w-full tracking-wide"
+						class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gold-500/45 px-5 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-gold-600 transition-colors duration-300 hover:bg-gold-500 hover:text-cream-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
 						rel="noopener noreferrer"
 						target="_blank"
 					>
@@ -51,3 +59,26 @@ const dateLabel = date.toLocaleDateString('id-ID', {
 		</div>
 	</div>
 </section>
+
+<style>
+	/* Mobile: peta full width (edge-to-edge) dan full tinggi layar */
+	@media (max-width: 767px) {
+		/* Cegah scroll horizontal saat 100vw lebih lebar dari area tanpa scrollbar */
+		#events {
+			overflow-x: clip;
+		}
+		.events-map {
+			width: 100vw;
+			height: 100vh;
+			height: 100dvh;
+			margin-inline: calc(50% - 50vw);
+			border-radius: 0;
+			border-inline: 0;
+			/* Geser vertikal tetap scroll halaman; peta bisa digeser setelah halaman berhenti */
+			touch-action: pan-y;
+		}
+		.events-map iframe {
+			touch-action: pan-y;
+		}
+	}
+</style>

@@ -1,0 +1,34 @@
+---
+interface Props {
+	eyebrow: string;
+	title: string;
+	tone?: 'light' | 'dark';
+}
+
+const { eyebrow, title, tone = 'light' } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<header class="mb-8 text-center md:mb-16">
+	<p
+		class:list={[
+			'font-sans text-[10px] uppercase tracking-[0.38em] md:text-[11px]',
+			dark ? 'text-gold-300' : 'text-gold-600',
+		]}
+	>
+		{eyebrow}
+	</p>
+	<h2
+		class:list={[
+			'mt-3 font-display text-4xl font-medium leading-[1.1] md:text-5xl',
+			dark ? 'text-cream-50' : 'text-ink-900',
+		]}
+	>
+		{title}
+	</h2>
+	<div class="mt-5 flex items-center justify-center gap-3" aria-hidden="true">
+		<span class:list={['h-px w-12 md:w-16', dark ? 'bg-gold-400/50' : 'bg-gold-400/70']}></span>
+		<span class="h-1.5 w-1.5 rotate-45 bg-gold-500"></span>
+		<span class:list={['h-px w-12 md:w-16', dark ? 'bg-gold-400/50' : 'bg-gold-400/70']}></span>
+	</div>
+</header>

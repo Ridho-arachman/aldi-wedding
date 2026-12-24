@@ -10,10 +10,14 @@ const { title, description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="id" data-theme="wedding">
+<html lang="id" data-theme="wedding" class="overflow-hidden">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- Jangan pulihkan posisi scroll saat refresh: halaman harus mulai dari cover -->
+		<script is:inline>
+			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
@@ -27,7 +31,33 @@ const { title, description } = Astro.props;
 			rel="stylesheet"
 		/>
 	</head>
-	<body class="bg-cream-50 text-ink-900 font-sans antialiased overflow-hidden">
+	<body class="overflow-hidden bg-cream-50 bg-[radial-gradient(ellipse_at_top,#fffdf9_0%,#f8f2e7_50%,#f1e8d8_100%)] bg-fixed font-sans text-ink-900 antialiased">
+		<div id="scroll-progress" aria-hidden="true"></div>
 		<slot />
 	</body>
 </html>
+
+<style>
+	#scroll-progress {
+		display: none;
+		position: fixed;
+		inset: 0 0 auto 0;
+		z-index: 70;
+		height: 2px;
+		transform-origin: 0 50%;
+		background: linear-gradient(90deg, #e3c98f, #c49a4f, #a67f3c);
+	}
+
+	@supports (animation-timeline: scroll()) {
+		#scroll-progress {
+			display: block;
+			animation: scroll-progress linear both;
+			animation-timeline: scroll(root);
+		}
+	}
+
+	@keyframes scroll-progress {
+		from { transform: scaleX(0); }
+		to { transform: scaleX(1); }
+	}
+</style>

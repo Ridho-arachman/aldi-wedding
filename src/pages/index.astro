@@ -41,17 +41,59 @@ import MusicPlayer from '../components/MusicPlayer.astro';
 		opacity: 1 !important;
 	}
 
-	/* Cover menutupi viewport; saat terbuka, slide keluar */
+	/* Cover menutupi viewport; saat terbuka, jangan tutup parallax */
 	:global(#cover.cover-open) {
 		pointer-events: none;
+		background: transparent !important;
+	}
+
+	/* Setelah dibuka: amplop & tombol dianggap tidak ada, judul di tengah layar */
+	:global(#cover.cover-open .envelope-stage) {
+		display: none;
+	}
+
+	/* Layar pendek (HP landscape / jendela pendek): rapatkan cover agar tombol tetap terlihat */
+	@media (max-height: 600px) {
+		:global(#cover) {
+			padding-top: 1rem;
+			padding-bottom: 1rem;
+		}
+		:global(#cover h1) {
+			font-size: clamp(2.25rem, 12vh, 3.25rem);
+			line-height: 1.05;
+			margin-top: 0.25rem;
+		}
+		:global(#cover .envelope-stage) {
+			height: 42vh;
+			min-height: 132px;
+			max-height: 190px;
+			margin-top: 0.25rem;
+		}
+		:global(#cover #open-envelope) {
+			margin-top: 0.25rem;
+			padding-top: 0.65rem;
+			padding-bottom: 0.65rem;
+		}
 	}
 </style>
 
 <script>
+	// Refresh saat posisi scroll sudah di bawah: paksa kembali ke cover,
+	// jangan biarkan browser memulihkan scroll ke halaman yang masih tersembunyi.
+	const resetToCover = () => {
+		const cover = document.getElementById('cover');
+		if (cover && !cover.classList.contains('cover-open')) window.scrollTo(0, 0);
+	};
+	resetToCover();
+	window.addEventListener('load', resetToCover);
+	window.addEventListener('pageshow', resetToCover);
+
 	// Tampilkan konten utama setelah envelope dibuka.
 	// gsap/ScrollTrigger/lenis TIDAK di-import di sini — initial JS harus
 	// bebas dari semuanya. Modul scroll-scene di-load dinamis setelah opened.
 	document.addEventListener('wedding:opened', () => {
+		document.documentElement.classList.remove('overflow-hidden');
+		document.body.classList.remove('overflow-hidden');
 		const main = document.getElementById('main-content');
 		if (main) main.classList.add('visible');
 
@@ -61,6 +103,11 @@ import MusicPlayer from '../components/MusicPlayer.astro';
 			console.warn('Scroll scene gagal dimuat, mode fallback:', err);
 			document.querySelectorAll('.reveal').forEach((section) => {
 				section.classList.add('revealed');
+			});
+			// Fallback tambahan: set style langsung pada reveal-item
+			document.querySelectorAll<HTMLElement>('.reveal-item').forEach((el) => {
+				el.style.opacity = '1';
+				el.style.transform = 'none';
 			});
 		});
 	});

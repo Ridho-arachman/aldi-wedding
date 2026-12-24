@@ -1,0 +1,51 @@
+---
+// SVG kupu-kupu asli (2 pasang sayap, badan, antena) — dipakai oleh Parallax.astro.
+---
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="butterfly-svg" width="100%" height="100%">
+	<!-- Left wings (forewing + hindwing) -->
+	<g class="wings-left">
+		<path d="M52 42 C30 18 12 30 18 48 C22 58 36 56 52 48 Z" fill="#d4af37" opacity="0.75"/>
+		<path d="M52 50 C42 58 32 70 38 80 C46 72 52 64 52 56 Z" fill="#d4af37" opacity="0.65"/>
+		<!-- wing veins -->
+		<path d="M52 42 Q35 25 20 38" fill="none" stroke="#b8860b" stroke-width="1" opacity="0.4"/>
+		<path d="M52 46 Q38 35 22 48" fill="none" stroke="#b8860b" stroke-width="1" opacity="0.4"/>
+	</g>
+	<!-- Right wings (forewing + hindwing, mirrored) -->
+	<g class="wings-right">
+		<path d="M48 42 C70 18 88 30 82 48 C78 58 64 56 48 48 Z" fill="#d4af37" opacity="0.75"/>
+		<path d="M48 50 C58 58 68 70 62 80 C54 72 48 64 48 56 Z" fill="#d4af37" opacity="0.65"/>
+		<!-- wing veins -->
+		<path d="M48 42 Q65 25 80 38" fill="none" stroke="#b8860b" stroke-width="1" opacity="0.4"/>
+		<path d="M48 46 Q62 35 78 48" fill="none" stroke="#b8860b" stroke-width="1" opacity="0.4"/>
+	</g>
+	<!-- Body -->
+	<ellipse cx="50" cy="50" rx="3.5" ry="16" fill="#b8860b"/>
+	<circle cx="50" cy="28" r="5.5" fill="#b8860b"/>
+	<!-- Antennae -->
+	<path d="M47 24 Q44 16 42 13" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-linecap="round"/>
+	<path d="M53 24 Q56 16 58 13" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-linecap="round"/>
+</svg>
+
+<style>
+	.wings-left {
+		transform-origin: 50% 50%;
+		animation: flap-left 0.16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	.wings-right {
+		transform-origin: 50% 50%;
+		animation: flap-right 0.16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	@keyframes flap-left {
+		from { transform: rotateX(0deg); }
+		to   { transform: rotateX(-55deg); }
+	}
+
+	@keyframes flap-right {
+		from { transform: rotateX(0deg); }
+		to   { transform: rotateX(55deg); }
+	}
+</style>

@@ -1,27 +1,33 @@
 ---
 // Island cover 3D: envelope/kartu undangan 3D. three.js TIDAK ikut di initial
-// page load — modul 3D (three) di-impor dinamis hanya setelah tamu klik tombol.
+// bundle — modul 3D (three) di-impor dinamis setelah paint awal.
+import type { EnvelopeHandle } from '../scripts/envelope';
 const openLabel = 'Buka Undangan';
 ---
 
 <section
 	id="cover"
-	class="relative w-full min-h-[100dvh] flex flex-col items-center justify-center overflow-hidden bg-cream-100"
+	class="relative w-full min-h-[100dvh] flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#fffdf8_0%,#f3ebdd_100%)] px-4 py-8 sm:px-6"
 >
-	<canvas id="envelope-canvas" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
-
-	<div class="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
-		<p class="font-sans text-xs uppercase tracking-[0.35em] text-gold-600">The Wedding Of</p>
-		<h1 class="font-display text-5xl font-medium text-ink-900 sm:text-6xl md:text-7xl">
-			Aldi <span class="text-gold-500">&</span> Sari
+	<div class="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
+		<p class="font-sans text-[10px] uppercase tracking-[0.45em] text-gold-600 md:text-[11px]">The Wedding Of</p>
+		<h1 class="mt-2 font-display text-[clamp(2.6rem,13.5vw,4.5rem)] font-medium leading-[1.05] text-ink-900 sm:text-7xl md:text-8xl">
+			Aldi <span class="italic text-gold-500">&amp;</span> Sari
 		</h1>
-		<p class="font-display text-xl italic text-ink-700/80">Sabtu, 13 Februari 2027</p>
-		<p id="guest-to" class="hidden font-sans text-sm text-ink-700">
+		<p class="mt-2 font-display text-xl italic text-ink-700/75">Sabtu, 13 Februari 2027</p>
+		<p id="guest-to" class="mt-2 hidden font-sans text-sm text-ink-700">
 			Kepada Yth. <span id="guest-name" class="font-semibold text-ink-900"></span>
 		</p>
+
+		<!-- Amplop 3D di wadah sendiri: teks tidak menumpuk di atas amplop -->
+		<div class="envelope-stage relative mx-auto mt-1 h-[36dvh] max-h-[340px] min-h-[200px] w-full max-w-md">
+			<div class="pointer-events-none absolute bottom-3 left-1/2 h-6 w-44 -translate-x-1/2 rounded-full bg-ink-900/20 blur-xl" aria-hidden="true"></div>
+			<canvas id="envelope-canvas" class="relative block h-full w-full" aria-hidden="true"></canvas>
+		</div>
+
 		<button
 			id="open-envelope"
-			class="btn btn-primary btn-lg rounded-full border border-gold-400/60 font-sans text-sm uppercase tracking-[0.2em] shadow-lg shadow-gold-500/20"
+			class="mt-1 inline-flex items-center gap-3 rounded-full bg-ink-900 px-8 py-3.5 font-sans text-[11px] font-semibold uppercase tracking-[0.25em] text-cream-50 shadow-[0_20px_45px_-18px_rgba(43,36,28,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
 		>
 			{openLabel}
 		</button>
@@ -45,20 +51,41 @@ const openLabel = 'Buka Undangan';
 	const canvas = document.getElementById('envelope-canvas') as HTMLCanvasElement | null;
 	const button = document.getElementById('open-envelope') as HTMLButtonElement | null;
 
-	// three.js baru di-load SETELAH klik — initial JS bebas three.
-	let loaded = false;
+	// three.js baru di-load SETELAH paint awal (preview idle), tetap lazy.
+	let handlePromise: Promise<EnvelopeHandle> | null = null;
+	const ensureEnvelope = () => {
+		if (!handlePromise) {
+			if (!canvas) return Promise.reject(new Error('Canvas amplop tidak ditemukan'));
+			handlePromise = import('../scripts/envelope')
+				.then(({ mountEnvelope }) => mountEnvelope(canvas, { reducedMotion }))
+				.catch((err) => {
+					handlePromise = null;
+					throw err;
+				});
+		}
+		return handlePromise;
+	};
+
+	// Preview 3D muncul otomatis; klik tombol melanjutkan ke animasi buka.
+	if (canvas) {
+		setTimeout(() => {
+			ensureEnvelope().catch((err) => console.warn('Preview amplop 3D gagal dimuat:', err));
+		}, 250);
+	}
+
+	let opening = false;
 	const open = async () => {
-		if (!canvas || !button || loaded) return;
-		loaded = true;
+		if (!canvas || !button || opening) return;
+		opening = true;
 		button.setAttribute('aria-busy', 'true');
 
 		try {
-			const { openEnvelope } = await import('../scripts/envelope');
-			// openEnvelope() berjalan tuntas sendiri: idle beat -> buka -> resolve
-			await openEnvelope(canvas, { reducedMotion });
+			const handle = await ensureEnvelope();
+			await handle.open();
 		} catch (err) {
 			// Gagal load/mount 3D: tampilkan pesan error yang terlihat, jangan diem
 			console.error('Envelope 3D gagal dimuat:', err);
+			opening = false;
 			showError('Undangan gagal terbuka — muat ulang halaman');
 			return;
 		}
@@ -96,6 +123,7 @@ const openLabel = 'Buka Undangan';
 		el.textContent = message;
 		section.appendChild(el);
 		// Scroll-lock dilepas walau gagal, supaya halaman tidak macet total
+		document.documentElement.classList.remove('overflow-hidden');
 		document.body.classList.remove('overflow-hidden');
 		const btn = document.getElementById('open-envelope') as HTMLButtonElement | null;
 		if (btn) {

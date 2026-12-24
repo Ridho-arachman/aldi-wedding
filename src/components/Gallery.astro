@@ -1,26 +1,90 @@
 ---
 import { gallery } from '../data/wedding';
+import SectionHeading from './SectionHeading.astro';
+
+// Tinggi track scroll-sequence: 1 layar + 75dvh per transisi foto.
+const trackHeight = `${100 + (gallery.length - 1) * 75}dvh`;
 ---
 
-<section id="gallery" class="reveal py-20 px-6 md:py-28 bg-cream-100">
-	<div class="mx-auto max-w-5xl text-center">
-		<h2 class="font-display text-4xl md:text-5xl text-ink-900 mb-3">Galeri</h2>
-		<div class="mx-auto mb-14 h-px w-24 bg-gold-400/60"></div>
+<section id="gallery" class="relative px-2 py-12 sm:px-6 md:py-32">
+	<div class="mx-auto max-w-5xl">
+		<SectionHeading eyebrow="Momen Kami" title="Galeri" />
+	</div>
 
-		<div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-			{gallery.map((src, i) => (
-				<figure class="reveal-item group overflow-hidden rounded-2xl border border-gold-300/40 bg-cream-50 shadow-sm">
-					<img
-						src={src}
-						alt={`Galeri foto Aldi & Sari — foto ${i + 1}`}
-						width="640"
-						height="800"
-						loading="lazy"
-						decoding="async"
-						class="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-					/>
-				</figure>
-			))}
+	<div id="gallery-track" class="gallery-track relative mx-auto max-w-5xl" style={`--gallery-height:${trackHeight}`}>
+		<div class="gallery-viewport">
+			<div class="gallery-stage">
+				{gallery.map((src, i) => (
+					<figure class="gallery-slide overflow-hidden rounded-2xl border border-gold-300/40 bg-cream-50 shadow-[0_28px_70px_-30px_rgba(43,36,28,0.45)]">
+						<img
+							src={src}
+							alt={`Galeri foto Aldi & Sari — foto ${i + 1}`}
+							width="640"
+							height="800"
+							loading="lazy"
+							decoding="async"
+							class="h-full w-full object-cover"
+						/>
+						<span class="gallery-shade pointer-events-none absolute inset-0 bg-ink-900 opacity-0" aria-hidden="true"></span>
+					</figure>
+				))}
+			</div>
 		</div>
 	</div>
 </section>
+
+<style>
+	/* Default (tanpa JS / reduced motion): grid biasa, semua foto tampil */
+	.gallery-stage {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	.gallery-slide {
+		position: relative;
+		aspect-ratio: 4 / 5;
+	}
+
+	@media (min-width: 768px) {
+		.gallery-stage {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1rem;
+		}
+	}
+
+	/* Mode scroll-sequence: aktif setelah GSAP berhasil di-init */
+	.gallery-track.gallery-ready {
+		height: var(--gallery-height);
+	}
+	.gallery-ready .gallery-viewport {
+		position: sticky;
+		top: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100dvh;
+	}
+	.gallery-ready .gallery-stage {
+		display: block;
+		position: relative;
+		width: min(76vw, 400px, calc((100dvh - 3rem) * 0.8));
+		aspect-ratio: 4 / 5;
+	}
+
+	/* HP: foto hampir selebar layar, dekat dengan judul (tidak di tengah layar) */
+	@media (max-width: 767px) {
+		.gallery-ready .gallery-viewport {
+			align-items: flex-start;
+			padding-top: 5dvh;
+		}
+		.gallery-ready .gallery-stage {
+			width: min(94vw, calc((100dvh - 2rem) * 0.8));
+		}
+	}
+	.gallery-ready .gallery-slide {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+		will-change: transform;
+	}
+</style>

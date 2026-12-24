@@ -62,6 +62,33 @@
 	--noise: 0;
 }
 
+::selection {
+	background: rgba(196, 154, 79, 0.3);
+	color: #2b241c;
+}
+
+/* Responsive dasar: cegah scroll horizontal dari dekorasi, media tidak melebar */
+html,
+body {
+	overflow-x: clip;
+}
+
+img,
+iframe,
+video {
+	max-width: 100%;
+}
+
+/* Countdown sangat kecil (≤360px): label jangan meluber dari kotaknya */
+@media (max-width: 360px) {
+	#countdown-grid > div {
+		padding-inline: 0.25rem;
+	}
+	#countdown-grid span:last-child {
+		letter-spacing: 0.08em;
+	}
+}
+
 /* Reveal-on-scroll: hanya transform/opacity (GPU-safe) */
 .reveal .reveal-item {
 	opacity: 0;
@@ -70,6 +97,11 @@
 		opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
 		transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 	will-change: transform, opacity;
+}
+
+/* Galeri: animasi dipegang GSAP per-foto, matikan transisi CSS agar tidak dobel */
+.reveal[data-reveal-individual] .reveal-item {
+	transition: none;
 }
 
 .reveal.revealed .reveal-item {

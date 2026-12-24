@@ -1,56 +1,99 @@
 ---
-// Parallax kupu-kupu & kelopak bunga — GSAP ScrollTrigger, transform/opacity only.
-// Jumlah elemen dibatasi (<= 12) untuk mobile. Mati pada prefers-reduced-motion.
+// Parallax kupu-kupu & bunga — SVG kupu-kupu asli via ButterflyIcon.astro.
+// Kupu-kupu: sayap flap rotateX (seperti terbang nyata), bunga: jatuh dari atas (CSS infinite).
+import ButterflyIcon from './ButterflyIcon.astro';
+
 const elements = [
-	{ type: 'butterfly', left: '8%', top: '15%', size: 32, speed: 0.3, delay: 0 },
-	{ type: 'petal', left: '85%', top: '25%', size: 20, speed: 0.5, delay: 0.2 },
-	{ type: 'butterfly', left: '75%', top: '55%', size: 28, speed: 0.4, delay: 0.1 },
-	{ type: 'petal', left: '12%', top: '65%', size: 18, speed: 0.6, delay: 0.3 },
-	{ type: 'butterfly', left: '90%', top: '80%', size: 24, speed: 0.35, delay: 0.15 },
-	{ type: 'petal', left: '5%', top: '90%', size: 22, speed: 0.45, delay: 0.25 },
-	{ type: 'petal', left: '50%', top: '40%', size: 16, speed: 0.55, delay: 0.05 },
-	{ type: 'butterfly', left: '30%', top: '75%', size: 26, speed: 0.4, delay: 0.35 },
+  { type: 'butterfly', left: '5%', top: '8%', size: 72, dx: 1, dy: 1 },
+  { type: 'flower', left: '15%', top: 0, size: 44, fallDur: 5 },
+  { type: 'butterfly', left: '80%', top: '22%', size: 60, dx: -1, dy: 1 },
+  { type: 'flower', left: '90%', top: 2, size: 38, fallDur: 6 },
+  { type: 'butterfly', left: '92%', top: '52%', size: 64, dx: -1, dy: 1 },
+  { type: 'flower', left: '22%', top: 4, size: 48, fallDur: 4.5 },
+  { type: 'butterfly', left: '55%', top: '78%', size: 68, dx: 1, dy: -1 },
+  { type: 'flower', left: '72%', top: 6, size: 42, fallDur: 5.5 },
+  { type: 'butterfly', left: '8%', top: '62%', size: 56, dx: 1, dy: -1 },
+  { type: 'flower', left: '38%', top: 8, size: 36, fallDur: 4 },
+  { type: 'butterfly', left: '70%', top: '42%', size: 62, dx: -1, dy: 1 },
+  { type: 'flower', left: '96%', top: 10, size: 46, fallDur: 6.5 },
 ];
 ---
-
 <div id="parallax-container" class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-	{elements.map((el, i) => (
-		<div
-			class="parallax-el absolute"
-			data-speed={el.speed}
-			style={`left: ${el.left}; top: ${el.top}; width: ${el.size}px; height: ${el.size}px;`}
-		>
-			{el.type === 'butterfly' ? (
-				<svg viewBox="0 0 24 24" fill="currentColor" class="text-gold-400/30" style={`animation-delay: ${el.delay}s`}>
-					<path d="M12 2C8 2 4 6 4 10c0 2 1 4 3 5-2 1-3 3-3 5 0 2 2 4 4 4 2 0 3-1 4-3 1 2 2 3 4 3 2 0 4-2 4-4 0-2-1-4-3-5 2-1 3-3 3-5 0-4-4-8-8-8zm0 2c3 0 6 3 6 6 0 1-.5 2-1.5 3-1-1-2.5-2-4.5-2s-3.5 1-4.5 2C7 12 6.5 11 6.5 10c0-3 3-6 6-6z"/>
-				</svg>
-			) : (
-				<svg viewBox="0 0 24 24" fill="currentColor" class="text-cream-300/40" style={`animation-delay: ${el.delay}s`}>
-					<path d="M12 2C8 2 4 6 4 10c0 3 2 6 5 8-1 2-1 4 0 5 1 1 3 1 4 0 1-1 1-3 0-5 3-2 5-5 5-8 0-4-4-8-6-8z"/>
-				</svg>
-			)}
-		</div>
-	))}
+  {elements.map((el, i) => el.type === 'butterfly' ? (
+    <div class="parallax-el butterfly-el absolute" style={{ left: el.left, top: el.top, width: el.size + 'px', height: el.size + 'px' }}>
+      <div class="butterfly-wrap" style={{ '--dx': el.dx, '--dy': el.dy, '--float-dur': (9 + i * 0.9) + 's', animationDelay: -(i * 1.3) + 's' }}>
+        <ButterflyIcon size={el.size} />
+      </div>
+    </div>
+  ) : (
+    <div class="parallax-el flower-el absolute" style={{ left: el.left, top: el.top + '%', fontSize: el.size + 'px', color: '#f5f5dc' }}>
+      <span class="flower" style={{ animationDuration: el.fallDur + 's', animationDelay: i * 0.4 + 's' }}>🌸</span>
+    </div>
+  ))}
 </div>
 
 <style>
-	.parallax-el svg {
+	/* ===== KUPU-KUPU: sayap flap + melayang random (seperti hidup) ===== */
+	.butterfly-wrap {
+		position: relative;
 		width: 100%;
 		height: 100%;
-		animation: float 6s ease-in-out infinite;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		animation: float-random var(--float-dur, 6s) ease-in-out infinite;
+		will-change: transform;
 	}
 
-	@keyframes float {
-		0%, 100% { transform: translateY(0) rotate(0deg); }
-		50% { transform: translateY(-10px) rotate(5deg); }
+	/* dx/dy = arah jelajah per kupu-kupu supaya tidak keluar layar dari tepi */
+	@keyframes float-random {
+		0%   { transform: translate(0, 0) rotate(0deg); }
+		12%  { transform: translate(calc(var(--dx, 1) * 9vw), calc(var(--dy, 1) * -10vh)) rotate(8deg); }
+		25%  { transform: translate(calc(var(--dx, 1) * 16vw), calc(var(--dy, 1) * -3vh)) rotate(-6deg); }
+		38%  { transform: translate(calc(var(--dx, 1) * 11vw), calc(var(--dy, 1) * 9vh)) rotate(5deg); }
+		50%  { transform: translate(calc(var(--dx, 1) * -2vw), calc(var(--dy, 1) * 14vh)) rotate(-8deg); }
+		63%  { transform: translate(calc(var(--dx, 1) * -8vw), calc(var(--dy, 1) * 4vh)) rotate(6deg); }
+		76%  { transform: translate(calc(var(--dx, 1) * -6vw), calc(var(--dy, 1) * -7vh)) rotate(-4deg); }
+		89%  { transform: translate(calc(var(--dx, 1) * 2vw), calc(var(--dy, 1) * -5vh)) rotate(3deg); }
+		100% { transform: translate(0, 0) rotate(0deg); }
+	}
+
+	/* ===== BUNGA: jatuh dari atas ke bawah (infinite) ===== */
+	.flower {
+		display: inline-block;
+		animation: fall infinite linear;
+		filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
+		will-change: transform, opacity;
+	}
+
+	@keyframes fall {
+		0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+		80%  { opacity: 1; }
+		100% { transform: translateY(115vh) rotate(18deg); opacity: 0; }
+	}
+
+	/* Selalu visible, tidak disembunyikan oleh reduced motion (hanya matikan animasi) */
+	.parallax-el {
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
+
+	/* HP: dekorasi lebih kecil & lembut agar tidak menutupi teks */
+	@media (max-width: 640px) {
+		.parallax-el {
+			transform: scale(0.68);
+			transform-origin: top left;
+			opacity: 0.82 !important;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.parallax-el {
-			display: none;
+		.butterfly-wrap,
+		.flower {
+			animation: none !important;
 		}
 	}
 </style>
 
 <!-- Animasi parallax di-init dari src/scripts/scroll-scene.ts (dynamic import
-	setelah wedding:opened) supaya gsap/ScrollTrigger tidak masuk initial bundle. -->
+	setelah wedding:opened) — GSAP hanya geser-scroll, CSS sudah cukup. -->
